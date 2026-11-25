@@ -40,19 +40,25 @@ export default function Scorecard() {
   const [evidence, setEvidence] = useState<string[]>(() => opennessTests.map(() => ''));
   const [copied, setCopied] = useState(false);
   const lastTracked = useRef<string>('');
-  const restored = useRef(false);
+  const [mode, setMode] = useState<"loading" | "draft" | "shared">("loading");
 
   // Restore from a share link first, else from this browser's saved draft.
   // The page is prerendered, so this runs after hydration; it also follows
   // later hash changes (someone pasting a share link into the same tab).
   useEffect(() => {
-    const restore = (useDraft: boolean) => {
+    const restore = () => {
       const fromHash = readHash();
       if (fromHash) {
+        setMode("shared");
         setScores(fromHash);
+        setStack('');
+        setEvidence(opennessTests.map(() => ''));
         return;
       }
-      if (!useDraft) return;
+      setMode("draft");
+      setStack('');
+      setScores(opennessTests.map(() => null));
+      setEvidence(opennessTests.map(() => ''));
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
         if (saved && Array.isArray(saved.scores) && saved.scores.length === opennessTests.length) {
@@ -64,23 +70,25 @@ export default function Scorecard() {
         /* storage unavailable: start empty */
       }
     };
-    const onHash = () => restore(false);
+    let active = true;
     queueMicrotask(() => {
-      restore(true);
-      restored.current = true;
+      if (active) restore();
     });
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('hashchange', restore);
+    return () => {
+      active = false;
+      window.removeEventListener('hashchange', restore);
+    };
   }, []);
 
   useEffect(() => {
-    if (!restored.current) return; // do not overwrite a saved draft before it is read
+    if (mode !== "draft") return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ stack, scores, evidence }));
     } catch {
       /* private mode or blocked storage */
     }
-  }, [stack, scores, evidence]);
+  }, [mode, stack, scores, evidence]);
 
   const answered = scores.filter((s) => s !== null).length;
   const complete = answered === opennessTests.length;
@@ -112,6 +120,7 @@ export default function Scorecard() {
     setScores(opennessTests.map(() => null));
     setEvidence(opennessTests.map(() => ''));
     history.replaceState(null, '', window.location.pathname);
+    if (mode === "shared") window.dispatchEvent(new Event('hashchange'));
   };
 
   const result = () => ({
