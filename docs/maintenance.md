@@ -6,7 +6,7 @@ Claim a row by entering your name or task ID and setting the status to **In prog
 
 | ID | Priority | Status | Owner | Fix and verification |
 | --- | --- | --- | --- | --- |
-| PLAT-01 | P1 | Open | — | — |
+| PLAT-01 | P1 | Done | — | `04a6a7c`. React DOM regression passed on initial share load, reopening the draft, and same-tab share navigation. Lint and Webpack production build passed. |
 
 ### PLAT-01 · Preserve the reader’s draft when viewing a shared scorecard
 
