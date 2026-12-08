@@ -9,15 +9,22 @@ import { getNetwork } from '../../_lib/network';
 import { essays, essaysBySlug } from '../_content';
 
 const BASE = 'https://openagenticplatform.com';
-/** AlexMercedAI.com hosts the canonical copy; this page is a syndicated republication. */
-const CANONICAL_HOST = 'https://alexmercedai.com';
 
 function essayUrl(slug: string): string {
   return `${BASE}/essays/${slug}`;
 }
 
-function canonicalUrl(slug: string): string {
-  return `${CANONICAL_HOST}/essays/${slug}`;
+/**
+ * The canonical home for an essay. Every essay here is a republication, so the module in
+ * app/essays/_content carries the canonical URL (AlexMercedAI.com or AlexMercedMusic.com).
+ */
+function canonicalOf(essay: { slug: string; canonical?: string }): string {
+  return essay.canonical ?? `https://alexmercedai.com/essays/${essay.slug}`;
+}
+
+/** The publisher's hostname, for the "originally published at" note. */
+function originHost(url: string): string {
+  return new URL(url).hostname.replace(/^www\./, '');
 }
 
 export function generateStaticParams() {
@@ -33,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: essay.title,
     description: essay.description,
     keywords: essay.keywords,
-    alternates: { canonical: canonicalUrl(essay.slug) },
+    alternates: { canonical: canonicalOf(essay) },
     openGraph: {
       title: `${essay.title} | Open Agentic Platform`,
       description: essay.description,
@@ -60,6 +67,7 @@ export default async function EssayArticle({ params }: { params: Promise<{ slug:
 
   const url = essayUrl(essay.slug);
   const published = `${essay.published}T00:00:00Z`;
+  const canonical = canonicalOf(essay);
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -75,7 +83,7 @@ export default async function EssayArticle({ params }: { params: Promise<{ slug:
         wordCount: essay.wordCount,
         datePublished: published,
         dateModified: published,
-        isBasedOn: canonicalUrl(essay.slug),
+        isBasedOn: canonical,
         isPartOf: { '@type': 'WebSite', '@id': `${BASE}/#website` },
         author: { '@id': 'https://alexmerced.com/#alexmerced' },
         publisher: { '@id': 'https://alexmerced.com/#alexmerced' },
@@ -116,8 +124,8 @@ export default async function EssayArticle({ params }: { params: Promise<{ slug:
             <span>{Math.max(1, Math.round(essay.wordCount / 250))} min read</span>
           </p>
           <p className="essay-note">
-            This essay is published at AlexMercedAI.com, which carries the canonical version:{' '}
-            <a href={canonicalUrl(essay.slug)} rel="noopener">{canonicalUrl(essay.slug).replace('https://', '')}</a>.
+            Originally published at <a href={canonical} rel="noopener">{originHost(canonical)}</a>.
+            That page carries the canonical version of this article.
           </p>
         </div>
 

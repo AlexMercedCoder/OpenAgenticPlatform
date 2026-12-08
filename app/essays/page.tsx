@@ -10,7 +10,7 @@ const BASE = 'https://openagenticplatform.com';
 
 export const metadata: Metadata = {
   title: 'Essays',
-  description: 'Long-form essays on the operating costs of the AI buildout, from the team behind the open agentic platform reference.',
+  description: 'Long-form essays on the operating costs of the AI buildout and the culture it lands in, from the team behind the open agentic platform reference.',
   keywords: ['AI essays', 'Alex Merced essays', 'AI and water', 'data center water use', 'agentic platform'],
   alternates: { canonical: '/essays' },
   openGraph: {
@@ -33,8 +33,8 @@ export default function EssayIndex() {
         <h1>Essays</h1>
         <p className="kb-hero-copy">
           Reference pages explain how the stack is put together. These essays take on the questions that sit
-          underneath it: what a buildout costs in resources, which numbers people quote about it, and where the
-          evidence stops supporting the story.
+          underneath it: what a buildout costs in resources, which numbers people quote about it, who gets to call
+          themselves a musician when a model makes the sound, and where the evidence stops supporting the story.
         </p>
       </section>
 

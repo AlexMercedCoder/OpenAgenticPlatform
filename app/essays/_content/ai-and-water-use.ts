@@ -1,26 +1,13 @@
 /**
- * Long-form essay content.
+ * AI and water: what the numbers say, what they hide, and where the real risks live.
  *
  * `bodyHtml` is generated from the source article markdown (python-markdown with the
  * tables, fenced code and toc extensions, tables rewritten to the site's `.kb-table`
  * classes). Edit the markdown, regenerate, and rewrite this file; do not hand-edit the
- * HTML below or the two copies drift apart.
+ * HTML below or the copies drift apart.
  */
 
-export type EssaySection = { id: string; label: string };
-
-export type Essay = {
-  slug: string;
-  title: string;
-  description: string;
-  standfirst: string;
-  kicker: string;
-  /** ISO date the essay was published. */
-  published: string;
-  keywords: string[];
-  sections: EssaySection[];
-  wordCount: number;
-};
+import type { Essay } from './types';
 
 export const essayMeta: Essay = {
   slug: 'ai-and-water-use',
